@@ -436,7 +436,7 @@ footer{color:#71827b}
 
       <div id="admin-overview" class="adminsection">
         <div class="card">
-          <h2>Turnering</h2>
+          <h2>Turnering</h2><label>Turneringens namn</label><input id="editName" onchange="saveTournamentSettings()">
           <label>Information om turneringen</label><textarea id="editInfo" rows="6" onchange="saveTournamentSettings()"></textarea>
           <div class="grid4">
             <div><label>Resultattyp</label><select id="editScoreType" onchange="saveTournamentSettings()"><option value="poäng">Poäng</option><option value="mål">Mål</option></select></div>
@@ -448,7 +448,16 @@ footer{color:#71827b}
             <div><label>Sport</label><select id="editSport" onchange="saveTournamentSettings()"><option>Volleyboll</option><option>Fotboll</option><option>Innebandy</option><option>Basket</option><option>Handboll</option><option>Badminton</option><option>Annat</option></select></div>
             <div><label>Slutspelsform</label><select id="editPlayoffFormat" onchange="saveTournamentSettings()"><option value="series">Alla möter alla + final/brons</option><option value="cup">Utslagsslutspel</option></select></div>
           </div>
-          <p class="small">Antal planer (1–3) väljs under Spelschema. Vid 6 slutspelslag fördelas i första hand 2 platser vardera till åk 7, 8 och 9 om grupperna motsvarar årskurserna.</p>
+<h3>Datum, tider och planer</h3>          <div class="grid4">
+            <div><label>Datum</label><input id="editDate" type="date" onchange="saveTournamentSettings()"></div>
+            <div><label>Första match startar</label><input id="editStartTime" type="time" onchange="saveTournamentSettings()"></div>
+            <div><label>Matchtid (min)</label><input id="editMatchMinutes" type="number" min="1" onchange="saveTournamentSettings()"></div>
+            <div><label>Paus (min)</label><input id="editBreakMinutes" type="number" min="0" onchange="saveTournamentSettings()"></div>
+            <div><label>Antal planer i gruppspel</label><select id="editCourts" onchange="saveTournamentSettings()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+            <div><label>Planer i slutspelsserien</label><select id="editPlayoffCourts" onchange="saveTournamentSettings()"><option value="">Samma som gruppspel</option><option>1</option><option>2</option><option>3</option></select></div>
+            <div><label>Planer i final och bronsmatch</label><select id="editFinalCourts" onchange="saveTournamentSettings()"><option value="">Samma som slutspelsserien</option><option>1</option><option>2</option></select></div>
+          </div>
+<h3>Övriga inställningar</h3><div class="grid4"><div><label>Förväntat antal lag</label><input id="editExpectedTeams" type="number" min="0" value="0" placeholder="Samma som föregående fas" onchange="saveTournamentSettings()"></div><div><label>Planerat antal grupper</label><input id="editExpectedGroups" type="number" min="1" value="3" placeholder="Samma som föregående fas" onchange="saveTournamentSettings()"></div><div><label>Poäng för förlust</label><input id="editLossPoints" type="number" min="0" value="0" placeholder="Samma som föregående fas" onchange="saveTournamentSettings()"></div><div><label>Matchtid slutspel (min)</label><input id="editPlayoffMinutes" type="number" min="1" value="" placeholder="Samma som föregående fas" onchange="saveTournamentSettings()"></div><div><label>Paus slutspel (min)</label><input id="editPlayoffBreak" type="number" min="0" value="" placeholder="Samma som föregående fas" onchange="saveTournamentSettings()"></div><div><label>Matchtid final/brons (min)</label><input id="editFinalMinutes" type="number" min="1" value="" placeholder="Samma som föregående fas" onchange="saveTournamentSettings()"></div><div><label>Paus final/brons (min)</label><input id="editFinalBreak" type="number" min="0" value="" placeholder="Samma som föregående fas" onchange="saveTournamentSettings()"></div><div><label>Bronsmatch</label><select id="editBronze" onchange="saveTournamentSettings()"><option value="true">Ja</option><option value="false">Nej</option></select></div></div><p class="small">Planerat antal lag och grupper är vägledande. Faktiska grupper skapas under Grupper &amp; schema. Tomma matchtider ärvs från föregående fas. Vid ändringar av gruppspelets tider måste schemat skapas om manuellt.</p>
           <hr>
           <h3>Anmälningslänk</h3>
           <p class="small">Skicka denna länk till eleverna. Turneringen är redan vald när länken öppnas.</p>
@@ -483,13 +492,7 @@ footer{color:#71827b}
 
         <div class="card">
           <h2>Spelschema</h2>
-          <div class="grid4">
-            <div><label>Datum</label><input id="editDate" type="date" onchange="saveTournamentSettings()"></div>
-            <div><label>Första match startar</label><input id="editStartTime" type="time" onchange="saveTournamentSettings()"></div>
-            <div><label>Matchtid (min)</label><input id="editMatchMinutes" type="number" min="1" onchange="saveTournamentSettings()"></div>
-            <div><label>Paus (min)</label><input id="editBreakMinutes" type="number" min="0" onchange="saveTournamentSettings()"></div>
-            <div><label>Antal planer</label><select id="editCourts" onchange="saveTournamentSettings()"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
-          </div>
+          <p class="small">Ändra datum, tider och planer under <button class="secondary" onclick="showAdminSection('overview')">Översikt</button>.</p>
           <div class="actions"><button class="blue" onclick="autoScheduleGroups()">Skapa/Skapa om gruppspelet automatiskt</button></div>
           <hr>
           <h3>Matcher</h3>
@@ -908,6 +911,7 @@ async function createTournament(){
   $("newName").value="";$("newInfo").value="";
   msg.innerHTML=`<div class="success"><b>Turneringen är skapad.</b><br><br><b>Anmälningslänk:</b><div class="linkbox"><input id="createdSignupLink" value="${esc(link)}" readonly><button class="blue" onclick="copyText($('createdSignupLink').value)">Kopiera anmälningslänk</button></div></div>`;
   await loadAdminHome();
+  currentAdminSection="overview";await openTournament(data.id);
 }
 
 async function showHomePanel(panel){
@@ -1197,8 +1201,8 @@ async function openTournament(id){
   $("editInfo").value=t.information||"";$("editScoreType").value=t.score_type||"poäng";$("editQualifiers").value=String(t.qualifiers??6);$("editSport").value=t.sport||"Volleyboll";$("editPlayoffFormat").value=t.playoff_format||"cup";
   $("editWinPoints").value=t.win_points??3;$("editDrawPoints").value=t.draw_points??1;
   $("editDate").value=t.tournament_date||"";$("editStartTime").value=(t.start_time||"09:00").slice(0,5);
-  $("editMatchMinutes").value=t.match_minutes||10;$("editBreakMinutes").value=t.break_minutes??2;$("editCourts").value=String(t.courts||2);
-  $("signupLinkPreview").value=signupUrl(id);$("publicLinkPreview").value=publicUrl(id);
+  $("editMatchMinutes").value=t.match_minutes||10;$("editBreakMinutes").value=t.break_minutes??2;$("editCourts").value=String(t.courts||2);$("editPlayoffCourts").value=t.playoff_courts==null?"":String(t.playoff_courts);$("editFinalCourts").value=t.final_courts==null?"":String(t.final_courts);
+  $("editName").value=t.name;$("editExpectedTeams").value=t.expected_teams??0;$("editExpectedGroups").value=t.expected_groups??3;$("editLossPoints").value=t.loss_points??0;$("editPlayoffMinutes").value=t.playoff_match_minutes??"";$("editPlayoffBreak").value=t.playoff_break_minutes??"";$("editFinalMinutes").value=t.final_match_minutes??"";$("editFinalBreak").value=t.final_break_minutes??"";$("editBronze").value=String(t.play_bronze!==false);$("signupLinkPreview").value=signupUrl(id);$("publicLinkPreview").value=publicUrl(id);
   await syncKnockout();
   renderEditor();showAdminSection(currentAdminSection);
 }
@@ -1215,9 +1219,21 @@ async function loadTournamentData(){
   cache.teams=a.data||[];cache.groups=b.data||[];cache.matches=c.data||[];cache.groupTeams=(d.data||[]).filter(gt=>cache.groups.some(g=>g.id===gt.group_id));
 }
 async function saveTournamentSettings(){
-  const payload={information:$("editInfo").value,score_type:$("editScoreType").value,qualifiers:Math.max(2,Math.min(32,Number($("editQualifiers").value)||6)),sport:$("editSport").value,playoff_format:$("editPlayoffFormat").value,win_points:Number($("editWinPoints").value)||3,draw_points:Number($("editDrawPoints").value)||1,loss_points:0,tournament_date:$("editDate").value||null,start_time:$("editStartTime").value||"09:00",match_minutes:Number($("editMatchMinutes").value)||10,break_minutes:Number($("editBreakMinutes").value)||0,courts:Number($("editCourts").value)||1};
+  const payload={name:$("editName").value.trim(),expected_teams:$("editExpectedTeams").value===""?null:Number($("editExpectedTeams").value),expected_groups:$("editExpectedGroups").value===""?null:Number($("editExpectedGroups").value),playoff_match_minutes:$("editPlayoffMinutes").value===""?null:Number($("editPlayoffMinutes").value),playoff_break_minutes:$("editPlayoffBreak").value===""?null:Number($("editPlayoffBreak").value),final_match_minutes:$("editFinalMinutes").value===""?null:Number($("editFinalMinutes").value),final_break_minutes:$("editFinalBreak").value===""?null:Number($("editFinalBreak").value),play_bronze:$("editBronze").value==="true",information:$("editInfo").value,score_type:$("editScoreType").value,qualifiers:Math.max(2,Math.min(32,Number($("editQualifiers").value)||6)),sport:$("editSport").value,playoff_format:$("editPlayoffFormat").value,win_points:Number($("editWinPoints").value),draw_points:Number($("editDrawPoints").value),loss_points:Number($("editLossPoints").value)||0,tournament_date:$("editDate").value||null,start_time:$("editStartTime").value||"09:00",match_minutes:Number($("editMatchMinutes").value)||10,break_minutes:Number($("editBreakMinutes").value)||0,courts:Number($("editCourts").value)||1,playoff_courts:Number($("editPlayoffCourts").value)||null,final_courts:Number($("editFinalCourts").value)||null};
+  const old=activeTournament();
+  if(!payload.name)return alert("Ange turneringens namn.");
+  const changed=Object.keys(payload).filter(k=>!(["information","name","expected_teams","expected_groups"].includes(k)) && String(payload[k]??"")!==String(old[k]??""));
+  if(changed.length && cache.matches.some(m=>m.home_score!=null||m.away_score!=null)){alert("Spelinställningar kan inte ändras när resultat finns registrerade.");await openTournament(adminTournamentId);return false;}
+  if(changed.length && cache.matches.length && !confirm("Spelschema finns redan. Spara inställningar? Gruppschemat ändras inte förrän du skapar om det.")){await openTournament(adminTournamentId);return false;}
+  if(seriesMatches().some(m=>m.home_score!=null||m.away_score!=null)&&playoffCourtCount(old)!==playoffCourtCount(payload)){
+    $("editPlayoffCourts").value=old.playoff_courts==null?"":String(old.playoff_courts);$("editCourts").value=String(old.courts||2);return alert("Antalet planer i slutspelsserien kan inte ändras när resultat har registrerats.");
+  }
+  if(cache.matches.some(m=>["Final","Bronsmatch"].includes(m.round_name)&&(m.home_score!=null||m.away_score!=null))&&finalCourtCount(old)!==finalCourtCount(payload)){
+    $("editFinalCourts").value=old.final_courts==null?"":String(old.final_courts);return alert("Finalplaner kan inte ändras efter registrerat finalresultat.");
+  }
   const {error}=await db.from("tournaments").update(payload).eq("id",adminTournamentId);if(error)return alert(error.message);
-  await loadTournaments();renderProgress();
+  await loadTournaments();$("editTitle").textContent=currentTournament().name;renderProgress();
+  if(playoffMode()==="series"&&!cache.matches.some(m=>m.phase==="knockout"))renderBracket();
   if(cache.matches.some(m=>m.phase==="knockout"))$("adminBracket").innerHTML='<div class="note">Inställningarna är sparade. Öppna turneringen igen för att uppdatera slutspelsmatcherna. Om du ändrat slutspelsform kan tidigare resultat i slutspelet behöva göras om.</div>';
 }
 async function deleteCurrentTournament(){
@@ -1394,7 +1410,7 @@ async function toggleGroup(gid,tid,on){
 }
 
 async function autoScheduleGroups(){
-  await saveTournamentSettings();await loadTournamentData();const t=currentTournament();
+  await loadTournamentData();const t=currentTournament();
   if(!t.tournament_date)return alert("Välj turneringsdatum först.");
   if(!cache.groups.length)return alert("Skapa minst en grupp först.");
   if(cache.matches.some(m=>m.phase==="group")){
@@ -1565,7 +1581,7 @@ function completedGroup(gid){
 }
 function tablesHTML(){
   const t=activeTournament();if(!cache.groups.length)return'<span class="small">Inga grupper.</span>';
-  const qualified=new Set(qualifiedTeams().map(x=>x.teamId));
+  const qualified=new Set((earlySeriesSlots()||qualifiedTeams()).map(x=>x.teamId).filter(Boolean));
   return cache.groups.map(g=>`<h3>${esc(g.name)}</h3><div class="tablewrap"><table><thead><tr><th>#</th><th>Lag</th><th>Spelade</th><th>Vinster</th><th>Oavgjorda</th><th>Förluster</th><th>Gjorda ${esc(t.score_type)}</th><th>Insläppta ${esc(t.score_type)}</th><th>Skillnad</th><th>Tabellpoäng</th><th>Status</th></tr></thead><tbody>${standings(g.id).map((r,i)=>`<tr><td>${i+1}</td><td><b>${$("public").classList.contains("hidden")?esc(r.team):publicTeamName(r.id)}</b></td><td>${r.mp}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.for}</td><td>${r.against}</td><td>${r.diff>0?"+":""}${r.diff}</td><td><b>${r.pts}</b></td><td>${completedGroup(g.id)&&qualified.has(r.id)?'<span class="badge qualify">Till slutspel</span>':""}</td></tr>`).join("")}</tbody></table></div><div class="small" style="margin:7px 0 18px">Vid lika placering avgör: tabellpoäng → skillnad → flest gjorda → inbördes möte. Om lagen fortfarande är helt lika krävs lottning/manuellt beslut.</div>`).join("");
 }
 function renderTables(){$("adminTables").innerHTML=tablesHTML()}
@@ -1613,6 +1629,8 @@ function seriesStandings(){
     return -delta||a.team.localeCompare(b.team,"sv");
   });
 }
+function playoffCourtCount(t){return Math.max(1,Math.min(3,Number(t?.playoff_courts)||Number(t?.courts)||1))}
+function finalCourtCount(t){return Math.max(1,Math.min(2,Number(t?.final_courts)||playoffCourtCount(t)))}
 function playoffSchedule(ids,courts){
   // Round-robin circle method; each team has at most one match per round.
   const a=[...ids];if(a.length%2)a.push(null);
@@ -1737,12 +1755,14 @@ async function syncSeriesPlayoff(){
   await loadTournamentData();
   const q=qualifiedTeams();
   if(q.length<2)return;
-  const t=activeTournament(),courts=Math.max(1,Math.min(3,Number(t.courts)||1));
+  const t=activeTournament(),courts=playoffCourtCount(t);
   const slots=playoffSchedule(q.map(x=>x.teamId),courts);
   const expected=[];
-  const duration=Math.max(1,Number(t.match_minutes)||10)+Math.max(0,Number(t.break_minutes)||0);
+  const groupDuration=Math.max(1,Number(t.match_minutes)||10)+Math.max(0,Number(t.break_minutes)||0);
+  const duration=Number(t.playoff_match_minutes??t.match_minutes??10)+Number(t.playoff_break_minutes??t.break_minutes??0);
+  const finalDuration=Number(t.final_match_minutes??t.playoff_match_minutes??t.match_minutes??10)+Number(t.final_break_minutes??t.playoff_break_minutes??t.break_minutes??0);
   const lastGroup=cache.matches.filter(m=>m.phase==="group").map(m=>m.match_time).filter(Boolean).sort().at(-1);
-  let base=lastGroup?new Date(lastGroup).getTime()+duration*60000:Date.parse((t.tournament_date||new Date().toISOString().slice(0,10))+"T"+(t.start_time||"09:00"));
+  let base=lastGroup?new Date(lastGroup).getTime()+groupDuration*60000:Date.parse((t.tournament_date||new Date().toISOString().slice(0,10))+"T"+(t.start_time||"09:00"));
   if(!Number.isFinite(base))base=Date.now();
   slots.forEach((games,si)=>games.forEach(([home,away],ci)=>{
     expected.push({round_name:"Slutspelsserie "+String(expected.length+1).padStart(2,"0"),home_team_id:home,away_team_id:away,
@@ -1766,6 +1786,8 @@ async function syncSeriesPlayoff(){
       const {error}=await db.from("matches").insert({tournament_id:t.id,phase:"knockout",...item});if(error)throw error;
     }else if(ex.home_team_id!==item.home_team_id||ex.away_team_id!==item.away_team_id){
       const {error}=await db.from("matches").update({...item,home_score:null,away_score:null}).eq("id",ex.id);if(error)throw error;
+    }else if(ex.court!==item.court||Date.parse(ex.match_time)!==Date.parse(item.match_time)){
+      const {error}=await db.from("matches").update({court:item.court,match_time:item.match_time}).eq("id",ex.id);if(error)throw error;
     }
   }
   await loadTournamentData();
@@ -1773,22 +1795,42 @@ async function syncSeriesPlayoff(){
   if(sm.length!==expected.length||!sm.every(m=>m.home_score!=null&&m.away_score!=null))return;
   const rank=seriesStandings();
   const finals=[{round_name:"Final",home_team_id:rank[0]?.id,away_team_id:rank[1]?.id}];
-  if(rank.length>=4)finals.push({round_name:"Bronsmatch",home_team_id:rank[2].id,away_team_id:rank[3].id});
+  if(rank.length>=4&&t.play_bronze!==false)finals.push({round_name:"Bronsmatch",home_team_id:rank[2].id,away_team_id:rank[3].id});
   for(const [i,item] of finals.entries()){
     const ex=cache.matches.find(m=>m.phase==="knockout"&&m.round_name===item.round_name);
     const last=new Date(Math.max(...sm.map(m=>new Date(m.match_time||base).getTime())));
-    const time=new Date(last.getTime()+(1+Math.floor(i/courts))*duration*60000).toISOString();
-    const props={...item,court:"Plan "+(Math.min(i+1,courts)),match_time:time};
+    const time=new Date(last.getTime()+(duration+Math.floor(i/finalCourtCount(t))*finalDuration)*60000).toISOString();
+    const props={...item,court:"Plan "+((i%finalCourtCount(t))+1),match_time:time};
     if(!ex){const {error}=await db.from("matches").insert({tournament_id:t.id,phase:"knockout",...props});if(error)throw error}
     else if(ex.home_team_id!==item.home_team_id||ex.away_team_id!==item.away_team_id){
       const {error}=await db.from("matches").update({...props,home_score:null,away_score:null}).eq("id",ex.id);if(error)throw error;
+    }else if(ex.court!==props.court||Date.parse(ex.match_time)!==Date.parse(props.match_time)){
+      const {error}=await db.from("matches").update({court:props.court,match_time:props.match_time}).eq("id",ex.id);if(error)throw error;
     }
   }
   await loadTournamentData();
 }
+// Read-only preview: no placeholder teams or matches are written to Supabase.
+function earlySeriesSlots(){
+  if(playoffMode()!=="series"||Number(activeTournament()?.qualifiers)!==6||cache.groups.length!==3)return null;
+  return cache.groups.flatMap((g,gi)=>{
+    const rows=completedGroup(g.id)?standings(g.id):[];
+    return [0,1].map(i=>({key:`${gi}-${i}`,teamId:rows[i]?.id||null,groupName:g.name,rank:i+1}));
+  });
+}
+function earlySeriesHTML(admin){
+  const entries=earlySeriesSlots();
+  if(!entries)return '<span class="small">Slutspelsserien skapas när alla gruppmatcher är klara.</span>';
+  const name=e=>e.teamId?(admin?esc(teamName(e.teamId)):publicTeamName(e.teamId)):'<span class="small">Avvaktar resultat</span>';
+  const t=activeTournament(),courts=playoffCourtCount(t);
+  const slots=playoffSchedule(entries.map(e=>e.key),courts),lookup=new Map(entries.map(e=>[e.key,e]));
+  let n=0;
+  return `<h3>Lag till slutspel</h3><div class="tablewrap"><table><thead><tr><th>Grupp</th><th>Plats</th><th>Lag</th></tr></thead><tbody>${entries.map(e=>`<tr><td>${esc(e.groupName)}</td><td>${e.rank}</td><td>${name(e)}</td></tr>`).join("")}</tbody></table></div>
+  <h3>Kommande slutspelsmatcher</h3><p class="small">Preliminärt schema. Resultatregistrering öppnas när alla gruppspel är klara och slutspelsserien har skapats.</p><div class="tablewrap"><table><thead><tr><th>Match</th><th>Plan</th><th>Lag 1</th><th>Lag 2</th></tr></thead><tbody>${slots.flatMap(games=>games.map(([a,b],i)=>`<tr><td>Slutspelsserie ${String(++n).padStart(2,"0")}</td><td>Plan ${i+1}</td><td>${name(lookup.get(a))}</td><td>${name(lookup.get(b))}</td></tr>`)).join("")}</tbody></table></div>`;
+}
 function seriesPlayoffHTML(admin){
   const matches=seriesMatches().sort((a,b)=>(a.round_name||"").localeCompare(b.round_name||""));
-  if(!matches.length)return '<span class="small">Slutspelsserien skapas när alla gruppmatcher är klara.</span>';
+  if(!matches.length)return earlySeriesHTML(admin);
   const rank=seriesStandings(),t=activeTournament();
   const matchRow=m=>`<tr><td>${esc(m.round_name)}</td><td>${esc(m.court||"")}</td><td>${admin?esc(teamName(m.home_team_id)):publicTeamName(m.home_team_id)}</td><td>${admin?`<input class="score" type="number" min="0" value="${m.home_score??""}" onchange="updateKnockout('${m.id}','home_score',this.value)">`:(m.home_score??"–")}</td><td>–</td><td>${admin?`<input class="score" type="number" min="0" value="${m.away_score??""}" onchange="updateKnockout('${m.id}','away_score',this.value)">`:(m.away_score??"–")}</td><td>${admin?esc(teamName(m.away_team_id)):publicTeamName(m.away_team_id)}</td></tr>`;
   const finals=cache.matches.filter(m=>m.phase==="knockout"&&["Final","Bronsmatch"].includes(m.round_name));
